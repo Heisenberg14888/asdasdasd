@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PrismixVPN — TMA Premium</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #000000;
+            --bg-surface: #0a0a0a;
+            --bg-card: #111111;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --font-accent: 'Unbounded', sans-serif; /* Новый шрифт для заголовков */
+            --font-main: 'Outfit', sans-serif;
+            --yookassa-color: #FCC01E;
+            --kb-stars-color: #FFC800;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, #151515 0%, #000000 70%);
+            z-index: -2; opacity: 0.8;
+        }
+
+        .container { padding: 0 20px; }
+
+        /* --- TRIANGLE ANIMATIONS --- */
+        .abstract-visual { position: relative; height: 300px; width: 100%; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+        .core { width: 60px; height: 60px; background: #fff; border-radius: 50%; filter: blur(40px); opacity: 0.9; animation: pulse 5s infinite ease-in-out; position: absolute; z-index: 2; }
+        .triangle { position: absolute; width: 260px; height: 260px; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.07) 100%); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); z-index: 1; transition: var(--transition); }
+        .t-1 { border: 1px solid rgba(255,255,255,0.1); background: transparent; animation: rotate-cw 30s linear infinite; }
+        .t-2 { width: 200px; height: 200px; background: rgba(255,255,255,0.04); animation: rotate-ccw 20s linear infinite; }
+        .t-3 { width: 140px; height: 140px; border: 1px solid rgba(255,255,255,0.12); animation: rotate-cw 15s linear infinite; }
+
+        @keyframes rotate-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotate-ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(0.95); } 50% { opacity: 0.9; transform: scale(1.1); } }
+
+        /* --- HERO --- */
+        .hero { text-align: center; padding: 30px 0; }
+        .hero h1 { font-family: var(--font-accent); font-size: 1.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; margin-bottom: 8px; }
+        .hero p { color: var(--text-secondary); font-size: 0.9rem; font-weight: 300; }
+
+        /* --- PRICING --- */
+        .section-label { font-family: var(--font-accent); font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 15px; letter-spacing: 2px; }
+
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 24px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Анимация при наведении/тапе */
+        .price-card:active, .price-card:hover {
+            border-color: rgba(255,255,255,0.4);
+            transform: translateY(-5px);
+            background: linear-gradient(145deg, #111 0%, #1a1a1a 100%);
+        }
+
+        .price-card h3 { font-family: var(--font-accent); font-size: 1rem; margin-bottom: 15px; }
+
+        /* МЕТКИ: Лучший выбор, Хит и т.д. */
+        .badge {
+            position: absolute; top: 0; right: 0;
+            background: #ffffff; color: #000;
+            font-family: var(--font-accent); font-size: 0.6rem; font-weight: 900;
+            padding: 6px 12px; border-bottom-left-radius: 16px;
+            text-transform: uppercase;
+        }
+
+        .price-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.03); padding: 14px 18px; border-radius: 16px; margin-bottom: 8px;
+            transition: var(--transition); border: 1px solid transparent;
+        }
+        .price-item:active { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.1); }
+        .price-val { font-family: var(--font-accent); font-size: 0.9rem; font-weight: 700; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); backdrop-filter: blur(15px);
+            z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #0d0d0d; width: 100%; max-width: 400px; padding: 30px; border-radius: 32px;
+            border: 1px solid rgba(255,255,255,0.15);
+            animation: modalIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+        @keyframes modalIn { from { transform: translateY(30px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        .modal h2 { font-family: var(--font-accent); font-size: 1.1rem; text-align: center; margin-bottom: 20px; }
+
+        .input-field {
+            width: 100%; padding: 18px; background: #000; border: 1px solid var(--border-subtle);
+            border-radius: 18px; color: #fff; margin-bottom: 15px; outline: none; font-family: var(--font-main);
+        }
+
+        .pay-option {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px; border-radius: 20px; background: rgba(255,255,255,0.04);
+            margin-bottom: 10px; transition: 0.2s; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .pay-option:active { transform: scale(0.97); background: rgba(255,255,255,0.08); }
+        .pay-option span { font-family: var(--font-accent); font-size: 0.7rem; }
+        
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .yoo-dot { background: var(--yookassa-color); box-shadow: 0 0 10px var(--yookassa-color); }
+        .star-dot { background: var(--kb-stars-color); box-shadow: 0 0 10px var(--kb-stars-color); }
+
+        .close-btn { width: 100%; background: none; border: none; color: var(--text-secondary); font-size: 0.8rem; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <section class="hero container">
+        <div class="abstract-visual">
+            <div class="core"></div>
+            <div class="triangle t-1"></div>
+            <div class="triangle t-2"></div>
+            <div class="triangle t-3"></div>
+        </div>
+        <h1>PrismixVPN</h1>
+        <p>Премиальная сеть нового поколения</p>
+    </section>
+
+    <div class="container">
+        <p class="section-label">Доступные тарифы</p>
+
+        <div class="price-card">
+            <div class="badge">Базовый</div>
+            <h3>Обычный план</h3>
+            <div class="price-item" onclick="openPayment('Обычный (1 мес)', 69)">
+                <span>1 месяц</span> <span class="price-val">69 ₽</span>
+            </div>
+            <div class="price-item" onclick="openPayment('Обычный (3 мес)', 159)">
+                <span>3 месяца</span> <span class="price-val">159 ₽</span>
+            </div>
+        </div>
+
+        <div class="price-card">
+            <div class="badge" style="background: #4ade80;">Лучший выбор</div>
+            <h3>Средний план</h3>
+            <div class="price-item" onclick="openPayment('Средний (1 мес)', 149)">
+                <span>1 месяц</span> <span class="price-val">149 ₽</span>
+            </div>
+            <div class="price-item" onclick="openPayment('Средний (12 мес)', 999)">
+                <span>1 год</span> <span class="price-val">999 ₽</span>
+            </div>
+        </div>
+
+        <div class="price-card" style="border-color: rgba(255,255,255,0.2);">
+            <div class="badge" style="background: #8b5cf6; color: #fff;">Хит продаж</div>
+            <h3>Премиум план</h3>
+            <div class="price-item" onclick="openPayment('Премиум (1 мес)', 279)">
+                <span>1 месяц</span> <span class="price-val">279 ₽</span>
+            </div>
+            <div class="price-item" onclick="openPayment('Премиум (12 мес)', 2999)">
+                <span>1 год</span> <span class="price-val">2999 ₽</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalPay">
+        <div class="modal">
+            <h2 id="modalHeader">ОФОРМЛЕНИЕ</h2>
+            <input type="email" id="emailInput" class="input-field" placeholder="Ваш Email...">
+            
+            <div class="pay-option" onclick="processPayment('ЮKassa')">
+                <span>ОПЛАТИТЬ ЮKASSA</span>
+                <div class="dot yoo-dot"></div>
+            </div>
+            
+            <div class="pay-option" onclick="processPayment('Stars')">
+                <span>ОПЛАТИТЬ ЗВЕЗДАМИ</span>
+                <div class="dot star-dot"></div>
+            </div>
+            
+            <button class="close-btn" onclick="closePayment()">ОТМЕНИТЬ</button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // ТОКЕН ДЛЯ ЮКАССЫ (Вставь свой из BotFather)
+        const PAY_TOKEN = "ТВОЙ_TOKEN_ЗДЕСЬ";
+
+        const modal = document.getElementById('modalPay');
+        const header = document.getElementById('modalHeader');
+        let currentOrder = "";
+
+        function openPayment(name, price) {
+            currentOrder = { name, price };
+            header.innerText = `${price} ₽`;
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+            tg.HapticFeedback.impactOccurred('heavy');
+        }
+
+        function closePayment() {
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        function processPayment(method) {
+            const email = document.getElementById('emailInput').value;
+            if(!email.includes('@')) {
+                tg.showAlert("Введите почту!");
+                return;
+            }
+
+            // Отправляем данные боту
+            tg.sendData(JSON.stringify({
+                method: method,
+                plan: currentOrder.name,
+                price: currentOrder.price,
+                email: email,
+                token: PAY_TOKEN
+            }));
+            
+            tg.showAlert("Запрос отправлен! Бот пришлет вам ссылку.");
+            tg.close();
+        }
+    </script>
+</body>
+</html>
